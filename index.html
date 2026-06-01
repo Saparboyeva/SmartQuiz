@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartQuiz Platformasi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800">
+
+    <nav class="bg-indigo-950 text-white shadow-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <div class="bg-gradient-to-r from-violet-600 to-fuchsia-600 p-2 rounded-xl shadow-lg">
+                        <i class="fa-solid fa-graduation-cap text-xl text-white"></i>
+                    </div>
+                    <span class="text-xl font-extrabold tracking-tight">Smart<span class="text-fuchsia-400">Quiz</span></span>
+                </div>
+                
+                <div id="navUserInfo" class="flex items-center gap-4 hidden">
+                    <div class="flex flex-col text-right">
+                        <span id="navUserName" class="text-sm font-bold text-white">Foydalanuvchi</span>
+                        <span id="navUserRole" class="text-[10px] text-indigo-300 font-bold bg-indigo-900/60 px-2 py-0.5 rounded-md mt-0.5 self-end">Rol</span>
+                    </div>
+                    <button onclick="handleLogout()" class="bg-red-500/10 hover:bg-red-500 hover:text-white text-red-400 px-3.5 py-2 rounded-xl text-xs font-bold transition-all duration-200 border border-red-500/20">
+                        <i class="fa-solid fa-right-from-bracket mr-1.5"></i> Chiqish
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+
+        <div id="authView" class="fade-in max-w-md mx-auto my-8">
+            <div class="bg-white rounded-3xl border border-slate-100 shadow-xl overflow-hidden p-8">
+                <div class="text-center mb-8">
+                    <div class="inline-block bg-gradient-to-r from-violet-600 to-indigo-600 p-4 rounded-2xl shadow-lg shadow-indigo-100 mb-4">
+                        <i class="fa-solid fa-shield-halved text-3xl text-white"></i>
+                    </div>
+                    <h2 class="text-2xl font-extrabold text-slate-950">Tizimga Kirish</h2>
+                    <p class="text-slate-400 text-sm mt-1">SmartQuiz xavfsiz imtihon tizimi</p>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-100 rounded-xl p-1 flex mb-6">
+                    <button onclick="toggleAuthTab('login')" id="tabLogin" class="flex-1 py-2 rounded-lg text-xs font-bold transition-all bg-white text-indigo-950 shadow-sm">
+                        Kirish
+                    </button>
+                    <button onclick="toggleAuthTab('register')" id="tabRegister" class="flex-1 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-700 transition-all">
+                        Ro'yxatdan o'tish
+                    </button>
+                </div>
+
+                <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Login (Foydalanuvchi nomi)</label>
+                        <input type="text" id="loginUsername" placeholder="Masalan: ustoz yoki sardor" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Parol</label>
+                        <input type="password" id="loginPassword" placeholder="••••••" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                    </div>
+                    <button type="submit" class="w-full bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white font-bold py-3.5 px-4 rounded-xl text-sm shadow-md transition-all">
+                        Tizimga Kirish <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                    </button>
+                </form>
+
+                <form id="registerForm" onsubmit="handleRegister(event)" class="space-y-4 hidden">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Foydalanuvchi Turi (Rol)</label>
+                        <select id="registerRole" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-semibold">
+                            <option value="teacher">👨‍🏫 O'qituvchi (Test tuzuvchi)</option>
+                            <option value="student">🎓 O'quvchi (Test topshiruvchi)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Ism va Familiya</label>
+                        <input type="text" id="registerName" placeholder="Sherzod Rahimov" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Telefon Raqam</label>
+                        <input type="tel" id="registerPhone" placeholder="+998 (90) 123-45-67" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Yangi Login yaratish</label>
+                        <input type="text" id="registerUsername" placeholder="Masalan: sherzod_01" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Parol yaratish</label>
+                        <input type="password" id="registerPassword" placeholder="Kamida 6 xonali parol" required minlength="6" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                    </div>
+                    <button type="submit" class="w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-bold py-3.5 px-4 rounded-xl text-sm shadow-md transition-all">
+                        Ro'yxatdan o'tish <i class="fa-solid fa-user-plus ml-1.5"></i>
+                    </button>
+                </form>
+
+                <div class="mt-8 pt-6 border-t border-slate-100 text-center">
+                    <span class="text-xs text-slate-400 font-bold block mb-3">TEZKOR DEMO AKKAUNTLAR:</span>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="fastLogin('ustoz')" class="text-[11px] font-bold py-2 px-3 border border-indigo-100 hover:bg-indigo-50 text-indigo-700 rounded-xl transition-all flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-chalkboard-user"></i> Login: ustoz
+                        </button>
+                        <button onclick="fastLogin('sardor')" class="text-[11px] font-bold py-2 px-3 border border-emerald-100 hover:bg-emerald-50 text-emerald-700 rounded-xl transition-all flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-user-graduate"></i> Login: sardor
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="teacherView" class="fade-in hidden">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+                <div>
+                    <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">O'qituvchi Boshqaruv Paneli</h1>
+                    <p class="text-sm text-slate-400 mt-1">Testlarni yarating, savollarga rasm qo'shing va ruxsatlarni boshqaring</p>
+                </div>
+                <button onclick="openNewQuizModal()" class="w-full md:w-auto bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white font-bold px-6 py-3.5 rounded-2xl shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-circle-plus text-lg"></i> Yangi Test Yaratish
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-5">
+                    <div class="p-4 rounded-xl bg-violet-50 text-violet-600">
+                        <i class="fa-solid fa-book-open text-2xl"></i>
+                    </div>
+                    <div>
+                        <span class="block text-2xl font-bold text-slate-900" id="statTotalQuizzes">0</span>
+                        <span class="text-sm font-medium text-slate-400">Jami Testlar</span>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-5">
+                    <div class="p-4 rounded-xl bg-cyan-50 text-cyan-600">
+                        <i class="fa-solid fa-users text-2xl"></i>
+                    </div>
+                    <div>
+                        <span class="block text-2xl font-bold text-slate-900" id="statTotalStudents">0</span>
+                        <span class="text-sm font-medium text-slate-400">Tizimdagi O'quvchilar</span>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-5">
+                    <div class="p-4 rounded-xl bg-emerald-50 text-emerald-600">
+                        <i class="fa-solid fa-square-poll-vertical text-2xl"></i>
+                    </div>
+                    <div>
+                        <span class="block text-2xl font-bold text-slate-900" id="statTotalSubmissions">0</span>
+                        <span class="text-sm font-medium text-slate-400">Yechilgan Urinishlar</span>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-5">
+                    <div class="p-4 rounded-xl bg-amber-50 text-amber-600">
+                        <i class="fa-solid fa-image text-2xl"></i>
+                    </div>
+                    <div>
+                        <span class="block text-2xl font-bold text-slate-900">Faol</span>
+                        <span class="text-sm font-medium text-slate-400">Rasm tizimi (Base64)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-100 border border-slate-200/50 rounded-2xl p-1.5 flex gap-2 mb-6 max-w-md">
+                <button onclick="switchTeacherTab('quizzes')" id="tabBtnQuizzes" class="flex-1 py-3 px-6 rounded-xl text-sm font-bold text-violet-600 bg-white shadow-sm transition-all duration-200">
+                    <i class="fa-solid fa-folder-open mr-1.5"></i> Testlar Ro'yxati
+                </button>
+                <button onclick="switchTeacherTab('results')" id="tabBtnResults" class="flex-1 py-3 px-6 rounded-xl text-sm font-semibold text-slate-500 hover:text-slate-800 transition-all duration-200">
+                    <i class="fa-solid fa-chart-bar mr-1.5"></i> Natijalar Jadvali
+                </button>
+            </div>
+
+            <div id="tabContentQuizzes" class="fade-in bg-white border border-slate-100 rounded-3xl shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-100 text-xs font-bold text-slate-400 uppercase tracking-wider">
+                                <th class="py-4 px-6">Test Sarlavhasi</th>
+                                <th class="py-4 px-4">Savollar Soni</th>
+                                <th class="py-4 px-4">Ruxsat Berilgan O'quvchilar</th>
+                                <th class="py-4 px-4 text-center">Boshqarish</th>
+                                <th class="py-4 px-6 text-right">O'chirish</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teacherQuizzesTable" class="divide-y divide-slate-100 text-sm">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="tabContentResults" class="fade-in bg-white border border-slate-100 rounded-3xl shadow-sm overflow-hidden hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-100 text-xs font-bold text-slate-400 uppercase tracking-wider">
+                                <th class="py-4 px-6">O'quvchi Ism-Familiyasi</th>
+                                <th class="py-4 px-4">Topshirilgan Test</th>
+                                <th class="py-4 px-4">To'g'ri Javoblar</th>
+                                <th class="py-4 px-4">Foiz Ko'rsatkichi</th>
+                                <th class="py-4 px-4">Topshirilgan Sana</th>
+                                <th class="py-4 px-6 text-right">Holat</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teacherResultsTable" class="divide-y divide-slate-100 text-sm">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="studentView" class="fade-in hidden">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                    <span class="block text-sm font-semibold text-slate-400 uppercase tracking-wider mb-2">Menga Ruxsat Berilgan Testlar</span>
+                    <div class="flex items-baseline gap-2">
+                        <span class="text-3xl font-extrabold text-slate-900" id="studentAllowedCount">0</span>
+                        <span class="text-xs text-indigo-500 font-bold bg-indigo-50 py-0.5 px-2 rounded-full">Kutmoqda</span>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                    <span class="block text-sm font-semibold text-slate-400 uppercase tracking-wider mb-2">Yechilgan Testlarim</span>
+                    <div class="flex items-baseline gap-2">
+                        <span class="text-3xl font-extrabold text-slate-900" id="studentSolvedCount">0</span>
+                        <span class="text-xs text-emerald-500 font-bold bg-emerald-50 py-0.5 px-2 rounded-full">Bajarilgan</span>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                    <span class="block text-sm font-semibold text-slate-400 uppercase tracking-wider mb-2">O'rtacha Ball</span>
+                    <div class="flex items-baseline gap-2">
+                        <span class="text-3xl font-extrabold text-slate-900" id="studentAvgScore">0%</span>
+                        <span class="text-xs text-amber-500 font-bold bg-amber-50 py-0.5 px-2 rounded-full">O'zlashtirish</span>
+                    </div>
+                </div>
+            </div>
+
+            <h2 class="text-2xl font-extrabold text-slate-950 mb-6">Mavjud Imtihonlar va Testlar</h2>
+            <div id="studentQuizGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            </div>
+        </div>
+
+        <div id="examView" class="fade-in max-w-3xl mx-auto hidden">
+            <div class="bg-white border border-slate-100 rounded-3xl shadow-xl overflow-hidden">
+                <div class="bg-indigo-950 text-white p-6 flex justify-between items-center">
+                    <div>
+                        <span class="text-indigo-400 text-xs font-bold uppercase tracking-wider block mb-1">Imtihon topshirilmoqda</span>
+                        <h2 id="examTitle" class="text-xl font-bold">...</h2>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-indigo-400 text-xs font-bold uppercase tracking-wider block mb-1">Savol</span>
+                        <span id="examProgress" class="text-lg font-extrabold">1 / 5</span>
+                    </div>
+                </div>
+
+                <div class="p-8">
+                    <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100 mb-6 space-y-4">
+                        <p id="examQuestionText" class="text-base font-bold text-slate-800 leading-relaxed">Savol yuklanmoqda...</p>
+                        
+                        <div id="examQuestionImageContainer" class="hidden flex justify-center border border-slate-200/60 bg-white p-2 rounded-xl max-h-[300px] overflow-hidden">
+                            <img id="examQuestionImage" src="" alt="Savol rasmi" class="max-h-[280px] object-contain rounded-lg">
+                        </div>
+                    </div>
+
+                    <div id="examOptionsContainer" class="space-y-3.5 mb-8">
+                    </div>
+
+                    <div class="flex justify-between items-center border-t border-slate-100 pt-6">
+                        <button onclick="quitExam()" class="text-slate-400 hover:text-red-500 font-bold text-sm transition-all flex items-center gap-1.5 py-3 px-4 rounded-xl hover:bg-red-50">
+                            <i class="fa-solid fa-circle-xmark"></i> Imtihondan chiqish
+                        </button>
+                        <button id="examNextBtn" onclick="submitAnswer()" class="bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white font-bold py-3.5 px-6 rounded-xl text-sm shadow-md transition-all">
+                            Keyingi Savol <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <div id="newQuizModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden fade-in border border-slate-100">
+            <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-indigo-950 text-white">
+                <div>
+                    <h3 class="text-lg font-bold">Yangi Imtihon Testini Yaratish</h3>
+                    <p class="text-xs text-indigo-300 mt-1">Savollar yozing, rasm yuklang va o'quvchilarga ruxsat bering</p>
+                </div>
+                <button onclick="closeNewQuizModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-all">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-6 flex-grow">
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Test Sarlavhasi / Nomi</label>
+                    <input type="text" id="newQuizTitle" placeholder="Matematika: Geometriya" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500 text-sm font-semibold">
+                </div>
+
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Test Savollari</span>
+                        <button onclick="addNewQuestionToDraft()" class="text-xs font-bold text-violet-600 bg-violet-50 hover:bg-violet-100 py-1.5 px-3 rounded-lg transition-all flex items-center gap-1">
+                            <i class="fa-solid fa-plus-circle"></i> Savol qo'shish
+                        </button>
+                    </div>
+                    <div id="draftQuestionsContainer" class="space-y-4">
+                    </div>
+                </div>
+
+                <div>
+                    <span class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Dastlab ruxsat beriladigan o'quvchilar:</span>
+                    <div id="newQuizAllowedList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-40 overflow-y-auto pr-1">
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-6 border-t border-slate-100 bg-slate-50 flex justify-end gap-3">
+                <button onclick="closeNewQuizModal()" class="px-5 py-2.5 rounded-xl text-slate-500 hover:bg-slate-100 font-bold text-sm transition-all">
+                    Bekor qilish
+                </button>
+                <button onclick="saveNewQuiz()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white font-bold text-sm shadow-md transition-all">
+                    Testni Saqlash <i class="fa-solid fa-save ml-1.5"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="editAccessModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full max-h-[80vh] flex flex-col overflow-hidden fade-in border border-slate-100">
+            <div class="p-6 border-b border-slate-100 bg-indigo-950 text-white flex justify-between items-center">
+                <div>
+                    <h3 class="text-lg font-bold">Imtihon Ruxsatnomalari</h3>
+                    <p class="text-xs text-indigo-300 mt-1">Ushbu testga faqat belgilangan o'quvchilargina kira oladi</p>
+                </div>
+                <button onclick="closeEditAccessModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-all">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-3 flex-grow">
+                <span class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2" id="accessModalQuizTitle">Test nomi</span>
+                <div id="accessModalStudentChecklist" class="space-y-2 pr-1">
+                </div>
+            </div>
+
+            <div class="p-6 border-t border-slate-100 bg-slate-50 flex justify-end gap-3">
+                <button onclick="closeEditAccessModal()" class="px-5 py-2.5 rounded-xl text-slate-500 hover:bg-slate-100 font-bold text-sm transition-all">
+                    Yopish
+                </button>
+                <button onclick="saveAccessChanges()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-bold text-sm shadow-md transition-all">
+                    O'zgarishlarni Saqlash <i class="fa-solid fa-user-shield ml-1.5"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        
+        // Foydalanuvchilar bazasi (Telefon raqam (phone) maydoni qo'shildi)
+        let users = [
+            { id: 1, name: "Sardor Rahimov", username: "sardor", phone: "+998901234567", password: "123", role: "student" },
+            { id: 2, name: "Zuhra Aliyeva", username: "zuhra", phone: "+998913334455", password: "123", role: "student" },
+            { id: 3, name: "Diyorbek Toshpo'latov", username: "diyor", phone: "+998937778899", password: "123", role: "student" },
+            { id: 4, name: "Madina Shodiyeva", username: "madina", phone: "+998942221100", password: "123", role: "student" },
+            { id: 5, name: "Jahongir Tojiyev", username: "jahongir", phone: "+998995556677", password: "123", role: "student" },
+            { id: 99, name: "Ustoz Hasanov", username: "ustoz", phone: "+998909998877", password: "123", role: "teacher" }
+        ];
+
+        function getStudents() {
+            return users.filter(user => user.role === 'student');
+        }
+
+        // Testlar bazasi
+        let quizzes = [
+            {
+                id: 101,
+                title: "Matematika va Geometriya",
+                questions: [
+                    {
+                        text: "Kvadrat tenglamaning diskriminant formulasi qaysi?",
+                        image: null,
+                        options: ["D = b² - 4ac", "D = a² + 4bc", "D = c² - b²", "D = b² + 4ac"],
+                        correctAnswer: 0
+                    },
+                    {
+                        text: "Quyidagi shaklda aylana radiusi 5 sm bo'lsa, uning diametri necha sm bo'ladi?",
+                        image: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' stroke='%234f46e5' stroke-width='3' fill='none'/><line x1='10' y1='50' x2='90' y2='50' stroke='%23f43f5e' stroke-width='2'/><text x='52' y='45' fill='%231e293b' font-size='10' font-weight='bold'>R=5</text></svg>",
+                        options: ["5 sm", "15 sm", "10 sm", "20 sm"],
+                        correctAnswer: 2
+                    }
+                ],
+                allowedStudents: [1, 2, 3, 4, 5]
+            }
+        ];
+
+        let submissions = [
+            {
+                id: 1,
+                studentId: 1,
+                studentName: "Sardor Rahimov",
+                quizId: 101,
+                quizTitle: "Matematika va Geometriya",
+                score: 2,
+                total: 2,
+                percentage: 100,
+                date: "2026-06-01 11:20"
+            }
+        ];
+
+        let currentUser = null; 
+        let activeExamQuiz = null; 
+        let activeExamAnswers = []; 
+        let activeExamCurrentIndex = 0; 
+        let selectedQuizIdForAccess = null; 
+        let draftQuestions = []; 
+
+        window.onload = function() {
+            updateUIState();
+        };
+
+        function updateUIState() {
+            const authView = document.getElementById('authView');
+            const teacherView = document.getElementById('teacherView');
+            const studentView = document.getElementById('studentView');
+            const examView = document.getElementById('examView');
+            const navUserInfo = document.getElementById('navUserInfo');
+
+            if (authView) authView.classList.add('hidden');
+            if (teacherView) teacherView.classList.add('hidden');
+            if (studentView) studentView.classList.add('hidden');
+            if (examView) examView.classList.add('hidden');
+            if (navUserInfo) navUserInfo.classList.add('hidden');
+
+            if (!currentUser) {
+                if (authView) authView.classList.remove('hidden');
+            } else {
+                if (navUserInfo) {
+                    navUserInfo.classList.remove('hidden');
+                    document.getElementById('navUserName').innerText = currentUser.name;
+                    document.getElementById('navUserRole').innerText = currentUser.role === 'teacher' ? '👨‍🏫 O\'qituvchi' : '🎓 O\'quvchi';
+                }
+
+                if (currentUser.role === 'teacher') {
+                    if (teacherView) {
+                        teacherView.classList.remove('hidden');
+                        updateDashboardStats();
+                        renderTeacherQuizzes();
+                        renderTeacherResults();
+                    }
+                } else if (currentUser.role === 'student') {
+                    if (studentView) {
+                        studentView.classList.remove('hidden');
+                        renderStudentView();
+                    }
+                }
+            }
+        }
+
+        function toggleAuthTab(tab) {
+            const tabL = document.getElementById('tabLogin');
+            const tabR = document.getElementById('tabRegister');
+            const formL = document.getElementById('loginForm');
+            const formR = document.getElementById('registerForm');
+
+            if (tab === 'login') {
+                tabL.className = "flex-1 py-2 rounded-lg text-xs font-bold transition-all bg-white text-indigo-950 shadow-sm";
+                tabR.className = "flex-1 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-700 transition-all";
+                formL.classList.remove('hidden');
+                formR.classList.add('hidden');
+            } else {
+                tabR.className = "flex-1 py-2 rounded-lg text-xs font-bold transition-all bg-white text-emerald-950 shadow-sm";
+                tabL.className = "flex-1 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-700 transition-all";
+                formR.classList.remove('hidden');
+                formL.classList.add('hidden');
+            }
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const usernameInput = document.getElementById('loginUsername').value.trim().toLowerCase();
+            const passInput = document.getElementById('loginPassword').value;
+
+            const foundUser = users.find(u => u.username.toLowerCase() === usernameInput && u.password === passInput);
+
+            if (foundUser) {
+                currentUser = foundUser;
+                Swal.fire({
+                    title: 'Xush kelibsiz!',
+                    text: `${currentUser.name} tizimga muvaffaqiyatli kirdingiz.`,
+                    icon: 'success',
+                    timer: 1500,
+                    showConfirmButton: false
+                }).then(() => {
+                    updateUIState();
+                });
+            } else {
+                Swal.fire('Xato!', 'Kiritilgan Login yoki Parol noto\'g\'ri!', 'error');
+            }
+        }
+
+        function fastLogin(username) {
+            document.getElementById('loginUsername').value = username;
+            document.getElementById('loginPassword').value = "123";
+            document.getElementById('loginForm').dispatchEvent(new Event('submit'));
+        }
+
+        // TELEFON RAQAM BILAN RO'YXATDAN O'TISH
+        function handleRegister(event) {
+            event.preventDefault();
+            const role = document.getElementById('registerRole').value;
+            const name = document.getElementById('registerName').value.trim();
+            const phone = document.getElementById('registerPhone').value.trim();
+            const username = document.getElementById('registerForm').querySelector('#registerUsername').value.trim().toLowerCase();
+            const password = document.getElementById('registerForm').querySelector('#registerPassword').value;
+
+            if (users.some(u => u.username.toLowerCase() === username)) {
+                Swal.fire('Xato!', 'Ushbu login band! Iltimos, boshqa login tanlang.', 'warning');
+                return;
+            }
+
+            // Yangi foydalanuvchini bazaga yozish (telefon raqami bilan)
+            const newUser = { id: users.length + 1, name, username, phone, password, role };
+            users.push(newUser);
+
+            Swal.fire('Muvaffaqiyatli!', 'Akkaunt yaratildi. Kirishingiz mumkin.', 'success').then(() => {
+                toggleAuthTab('login');
+                document.getElementById('loginUsername').value = username;
+                document.getElementById('loginPassword').value = password;
+            });
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            activeExamQuiz = null;
+            updateUIState();
+        }
+
+        function switchTeacherTab(tab) {
+            const btnQ = document.getElementById('tabBtnQuizzes');
+            const btnR = document.getElementById('tabBtnResults');
+            const contentQ = document.getElementById('tabContentQuizzes');
+            const contentR = document.getElementById('tabContentResults');
+
+            if (tab === 'quizzes') {
+                btnQ.className = "flex-1 py-3 px-6 rounded-xl text-sm font-bold text-violet-600 bg-white shadow-sm transition-all duration-200";
+                btnR.className = "flex-1 py-3 px-6 rounded-xl text-sm font-semibold text-slate-500 hover:text-slate-800 transition-all duration-200";
+                contentQ.classList.remove('hidden');
+                contentR.classList.add('hidden');
+            } else {
+                btnR.className = "flex-1 py-3 px-6 rounded-xl text-sm font-bold text-violet-600 bg-white shadow-sm transition-all duration-200";
+                btnQ.className = "flex-1 py-3 px-6 rounded-xl text-sm font-semibold text-slate-500 hover:text-slate-800 transition-all duration-200";
+                contentR.classList.remove('hidden');
+                contentQ.classList.add('hidden');
+                renderTeacherResults();
+            }
+        }
+
+        function updateDashboardStats() {
+            document.getElementById('statTotalQuizzes').innerText = quizzes.length;
+            document.getElementById('statTotalStudents').innerText = getStudents().length;
+            document.getElementById('statTotalSubmissions').innerText = submissions.length;
+        }
+
+        function renderTeacherQuizzes() {
+            const tbody = document.getElementById('teacherQuizzesTable');
+            tbody.innerHTML = '';
+            const allStudents = getStudents();
+
+            quizzes.forEach(quiz => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50/50 transition-colors";
+
+                let allowedNames = quiz.allowedStudents.map(id => {
+                    let s = allStudents.find(item => item.id === id);
+                    return s ? s.name : '';
+                }).filter(Boolean).join(', ');
+
+                if (!allowedNames) {
+                    allowedNames = "<span class='text-rose-500 font-semibold'>Hech kimga ruxsat yo'q</span>";
+                }
+
+                tr.innerHTML = `
+                    <td class="py-4 px-6 font-bold text-slate-800">${quiz.title}</td>
+                    <td class="py-4 px-4 font-medium text-slate-500">${quiz.questions.length} ta savol</td>
+                    <td class="py-4 px-4 text-xs font-semibold text-slate-500 max-w-[250px] truncate" title="${allowedNames.replace(/<[^>]*>/g, '')}">
+                        ${allowedNames}
+                    </td>
+                    <td class="py-4 px-4 text-center">
+                        <button onclick="openEditAccessModal(${quiz.id})" class="inline-flex items-center gap-1.5 text-xs font-bold bg-indigo-50 text-indigo-600 hover:bg-indigo-100 py-1.5 px-3 rounded-lg transition-all">
+                            <i class="fa-solid fa-user-lock"></i> Ruxsatlarni o'zgartirish
+                        </button>
+                    </td>
+                    <td class="py-4 px-6 text-right">
+                        <button onclick="deleteQuiz(${quiz.id})" class="text-rose-500 hover:text-rose-700 font-bold text-sm py-1.5 px-3 rounded-lg">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            updateDashboardStats();
+        }
+
+        function renderTeacherResults() {
+            const tbody = document.getElementById('teacherResultsTable');
+            tbody.innerHTML = '';
+
+            if (submissions.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-slate-400 font-medium">Hozircha natijalar yo'q.</td></tr>`;
+                return;
+            }
+
+            const sortedSubmissions = [...submissions].reverse();
+            sortedSubmissions.forEach(sub => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50/50 transition-colors";
+
+                let badgeClass = "bg-rose-50 text-rose-600";
+                if (sub.percentage >= 80) badgeClass = "bg-emerald-50 text-emerald-600";
+                else if (sub.percentage >= 50) badgeClass = "bg-amber-50 text-amber-600";
+
+                const submissionAttempts = submissions.filter(s => s.studentId === sub.studentId && s.quizId === sub.quizId);
+                const currentAttemptIndex = submissionAttempts.indexOf(sub) + 1;
+                const attemptBadge = submissionAttempts.length > 1 
+                    ? `<span class="text-[10px] bg-indigo-50 text-indigo-600 font-extrabold px-1.5 py-0.5 rounded ml-1">Urinish: ${currentAttemptIndex}</span>` 
+                    : '';
+
+                tr.innerHTML = `
+                    <td class="py-4 px-6 font-bold text-slate-800">
+                        <div class="flex items-center gap-1">
+                            <span>${sub.studentName}</span>
+                            ${attemptBadge}
+                        </div>
+                    </td>
+                    <td class="py-4 px-4 text-slate-600 font-medium">${sub.quizTitle}</td>
+                    <td class="py-4 px-4 text-slate-500 font-semibold">${sub.score} / ${sub.total}</td>
+                    <td class="py-4 px-4">
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeClass}">${sub.percentage}%</span>
+                    </td>
+                    <td class="py-4 px-4 text-slate-400 text-sm">${sub.date}</td>
+                    <td class="py-4 px-6 text-right">
+                        <span class="text-emerald-500 font-bold text-xs"><i class="fa-solid fa-circle-check"></i> Topshirildi</span>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderStudentView() {
+            if (!currentUser || currentUser.role !== 'student') return;
+
+            const grid = document.getElementById('studentQuizGrid');
+            grid.innerHTML = '';
+
+            let allowedQuizzes = quizzes.filter(q => q.allowedStudents.includes(currentUser.id));
+            let mySubmissions = submissions.filter(s => s.studentId === currentUser.id);
+
+            document.getElementById('studentAllowedCount').innerText = allowedQuizzes.length;
+            document.getElementById('studentSolvedCount').innerText = mySubmissions.length;
+
+            if (mySubmissions.length > 0) {
+                let sum = mySubmissions.reduce((acc, curr) => acc + curr.percentage, 0);
+                document.getElementById('studentAvgScore').innerText = Math.round(sum / mySubmissions.length) + "%";
+            } else {
+                document.getElementById('studentAvgScore').innerText = "0%";
+            }
+
+            quizzes.forEach(quiz => {
+                const isAllowed = quiz.allowedStudents.includes(currentUser.id);
+                const userQuizSubmissions = mySubmissions.filter(sub => sub.quizId === quiz.id);
+                const isSolved = userQuizSubmissions.length > 0;
+                const lastSubmission = isSolved ? userQuizSubmissions[userQuizSubmissions.length - 1] : null;
+
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-2xl border border-slate-100 shadow-sm p-6 flex flex-col justify-between h-[255px] transition-all duration-300 hover:shadow-md relative overflow-hidden";
+
+                if (!isAllowed) card.classList.add('bg-slate-50/70', 'border-dashed');
+
+                let statusHeader = "";
+                let actionBtn = "";
+
+                if (isSolved && isAllowed) {
+                    statusHeader = `
+                        <div class="flex flex-col gap-1">
+                            <span class="bg-emerald-50 text-emerald-600 text-[11px] font-bold py-1 px-2.5 rounded-full flex items-center gap-1 w-max">
+                                <i class="fa-solid fa-circle-check"></i> Yechilgan: ${lastSubmission.percentage}%
+                            </span>
+                        </div>
+                    `;
+                    actionBtn = `
+                        <div class="space-y-2">
+                            <div class="text-center text-[11px] text-indigo-500 font-bold bg-indigo-50/50 py-1 px-2 rounded-lg">
+                                <i class="fa-solid fa-arrows-rotate"></i> Qayta topshirish faol
+                            </div>
+                            <button onclick="startExam(${quiz.id})" class="w-full bg-indigo-950 hover:bg-indigo-900 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 transition-all">
+                                Qayta Topshirish <i class="fa-solid fa-rotate-right text-[10px]"></i>
+                            </button>
+                        </div>
+                    `;
+                } else if (isAllowed) {
+                    statusHeader = `<span class="bg-indigo-50 text-indigo-600 text-xs font-bold py-1 px-3 rounded-full flex items-center gap-1.5"><i class="fa-solid fa-unlock"></i> Ruxsat berilgan</span>`;
+                    actionBtn = `
+                        <button onclick="startExam(${quiz.id})" class="w-full bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white font-bold py-3.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2 shadow-md transition-all">
+                            Imtihonni Boshlash <i class="fa-solid fa-chevron-right text-xs"></i>
+                        </button>
+                    `;
+                } else {
+                    statusHeader = `<span class="bg-rose-50 text-rose-600 text-xs font-bold py-1 px-3 rounded-full flex items-center gap-1.5"><i class="fa-solid fa-lock"></i> Bloklangan</span>`;
+                    actionBtn = `
+                        <button onclick="alertBlocked()" class="w-full bg-slate-100 text-slate-400 font-semibold py-3 px-4 rounded-xl text-sm flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-shield-halved"></i> Kirish Yopiq
+                        </button>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-3">
+                            ${statusHeader}
+                            <span class="text-xs font-bold text-slate-400 shrink-0">${quiz.questions.length} ta savol</span>
+                        </div>
+                        <h3 class="text-base font-extrabold text-slate-900 leading-snug line-clamp-2">${quiz.title}</h3>
+                    </div>
+                    <div>
+                        ${actionBtn}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function alertBlocked() {
+            Swal.fire('Kirish taqiqlangan!', "Ushbu testga kirish uchun o'qituvchidan ruxsat olishingiz kerak.", 'error');
+        }
+
+        function startExam(quizId) {
+            const quiz = quizzes.find(q => q.id === quizId);
+            if (!quiz || !quiz.allowedStudents.includes(currentUser.id)) return;
+
+            activeExamQuiz = quiz;
+            activeExamAnswers = [];
+            activeExamCurrentIndex = 0;
+
+            document.getElementById('studentView').classList.add('hidden');
+            document.getElementById('examView').classList.remove('hidden');
+
+            renderExamQuestion();
+        }
+
+        function renderExamQuestion() {
+            if (!activeExamQuiz) return;
+
+            const q = activeExamQuiz.questions[activeExamCurrentIndex];
+            
+            document.getElementById('examTitle').innerText = activeExamQuiz.title;
+            document.getElementById('examProgress').innerText = `${activeExamCurrentIndex + 1} / ${activeExamQuiz.questions.length}`;
+            document.getElementById('examQuestionText').innerText = q.text;
+
+            const imgContainer = document.getElementById('examQuestionImageContainer');
+            const imgEl = document.getElementById('examQuestionImage');
+            
+            if (q.image) {
+                imgEl.src = q.image;
+                imgContainer.classList.remove('hidden');
+            } else {
+                imgContainer.classList.add('hidden');
+            }
+
+            const optionsContainer = document.getElementById('examOptionsContainer');
+            optionsContainer.innerHTML = '';
+
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-slate-50 transition-all font-semibold flex items-center justify-between text-slate-700";
+                
+                btn.onclick = function() {
+                    Array.from(optionsContainer.children).forEach(child => {
+                        child.className = "w-full text-left p-4 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-slate-50 transition-all font-semibold flex items-center justify-between text-slate-700";
+                        child.querySelector('.select-icon').className = "select-icon w-5 h-5 border-2 border-slate-300 rounded-full flex items-center justify-center";
+                    });
+
+                    btn.className = "w-full text-left p-4 rounded-xl border border-indigo-500 bg-indigo-50/50 transition-all font-bold flex items-center justify-between text-slate-900";
+                    btn.querySelector('.select-icon').className = "select-icon w-5 h-5 bg-indigo-500 text-white rounded-full flex items-center justify-center";
+
+                    activeExamAnswers[activeExamCurrentIndex] = index;
+                };
+
+                btn.innerHTML = `
+                    <span>${opt}</span>
+                    <div class="select-icon w-5 h-5 border border-slate-300 rounded-full flex items-center justify-center">
+                        <i class="fa-solid fa-check text-[10px] text-white"></i>
+                    </div>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+
+            const nextBtn = document.getElementById('examNextBtn');
+            if (activeExamCurrentIndex === activeExamQuiz.questions.length - 1) {
+                nextBtn.innerHTML = `Imtihonni Yakunlash <i class="fa-solid fa-circle-check ml-1.5"></i>`;
+                nextBtn.className = "bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-bold py-3.5 px-6 rounded-xl shadow-md transition-all";
+            } else {
+                nextBtn.innerHTML = `Keyingi Savol <i class="fa-solid fa-arrow-right ml-1.5"></i>`;
+                nextBtn.className = "bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white font-bold py-3.5 px-6 rounded-xl shadow-md transition-all";
+            }
+        }
+
+        function submitAnswer() {
+            if (activeExamAnswers[activeExamCurrentIndex] === undefined) {
+                Swal.fire('Ogohlantirish', "Iltimos, variantlardan birini tanlang!", 'warning');
+                return;
+            }
+
+            if (activeExamCurrentIndex < activeExamQuiz.questions.length - 1) {
+                activeExamCurrentIndex++;
+                renderExamQuestion();
+            } else {
+                finishExam();
+            }
+        }
+
+        function finishExam() {
+            let correctCount = 0;
+            activeExamQuiz.questions.forEach((q, idx) => {
+                if (activeExamAnswers[idx] === q.correctAnswer) correctCount++;
+            });
+
+            const total = activeExamQuiz.questions.length;
+            const percentage = Math.round((correctCount / total) * 100);
+            const dateStr = "2026-06-01 15:30";
+
+            submissions.push({
+                id: submissions.length + 1,
+                studentId: currentUser.id,
+                studentName: currentUser.name,
+                quizId: activeExamQuiz.id,
+                quizTitle: activeExamQuiz.title,
+                score: correctCount,
+                total: total,
+                percentage: percentage,
+                date: dateStr
+            });
+
+            Swal.fire('Imtihon yakunlandi!', `Sizning natijangiz: ${correctCount} / ${total} (${percentage}%)`, 'success').then(() => {
+                activeExamQuiz = null;
+                document.getElementById('examView').classList.add('hidden');
+                document.getElementById('studentView').classList.remove('hidden');
+                renderStudentView();
+            });
+        }
+
+        function quitExam() {
+            activeExamQuiz = null;
+            document.getElementById('examView').classList.add('hidden');
+            document.getElementById('studentView').classList.remove('hidden');
+            renderStudentView();
+        }
+
+        function openNewQuizModal() {
+            document.getElementById('newQuizModal').classList.remove('hidden');
+            document.getElementById('newQuizTitle').value = '';
+            draftQuestions = [];
+            document.getElementById('draftQuestionsContainer').innerHTML = '';
+            addNewQuestionToDraft();
+
+            const container = document.getElementById('newQuizAllowedList');
+            container.innerHTML = '';
+            getStudents().forEach(s => {
+                const div = document.createElement('label');
+                div.className = "flex items-center gap-2.5 p-3 rounded-xl border border-slate-100 cursor-pointer hover:bg-slate-50 transition-colors";
+                div.innerHTML = `
+                    <input type="checkbox" value="${s.id}" class="w-4 h-4 text-violet-600 rounded border-slate-300">
+                    <span class="text-xs font-bold text-slate-700">${s.name} (${s.username})</span>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function closeNewQuizModal() {
+            document.getElementById('newQuizModal').classList.add('hidden');
+        }
+
+        function addNewQuestionToDraft() {
+            const index = draftQuestions.length;
+            draftQuestions.push({
+                text: '',
+                image: null,
+                options: ['', '', '', ''],
+                correctAnswer: 0
+            });
+
+            const container = document.getElementById('draftQuestionsContainer');
+            const qDiv = document.createElement('div');
+            qDiv.id = `draftQ_${index}`;
+            qDiv.className = "bg-slate-50 p-5 rounded-2xl border border-slate-200/60 relative space-y-4 fade-in";
+
+            qDiv.innerHTML = `
+                <div class="flex justify-between items-center">
+                    <span class="text-xs font-bold text-indigo-500 bg-indigo-50 px-2.5 py-1 rounded-lg">Savol - ${index + 1}</span>
+                    <button onclick="removeQuestionFromDraft(${index})" class="text-rose-500 hover:text-rose-700 text-xs font-bold">
+                        <i class="fa-solid fa-trash-can"></i> O'chirish
+                    </button>
+                </div>
+                
+                <div>
+                    <input type="text" placeholder="Savol matnini kiriting..." oninput="updateDraftQuestionText(${index}, this.value)" class="w-full px-4 py-2.5 bg-white rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500 text-sm">
+                </div>
+
+                <div class="bg-white p-3 rounded-xl border border-slate-200 flex flex-col sm:flex-row items-center gap-4 justify-between">
+                    <div class="flex items-center gap-2 text-slate-500">
+                        <i class="fa-solid fa-image text-lg text-indigo-500"></i>
+                        <span class="text-xs font-bold">Savolga rasm biriktirish (ixtiyoriy):</span>
+                    </div>
+                    <div class="flex items-center gap-3 w-full sm:w-auto">
+                        <input type="file" accept="image/*" onchange="uploadQuestionImage(event, ${index})" class="text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer w-full">
+                        <div id="draftImgPreviewContainer_${index}" class="hidden shrink-0 border rounded-lg overflow-hidden h-10 w-10 bg-slate-100">
+                            <img id="draftImgPreview_${index}" src="" class="h-full w-full object-cover">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                        <input type="text" placeholder="Variant A" oninput="updateDraftOption(${index}, 0, this.value)" class="w-full px-4 py-2 bg-white rounded-xl border border-slate-200 text-xs font-medium focus:ring-1 focus:ring-violet-500">
+                    </div>
+                    <div>
+                        <input type="text" placeholder="Variant B" oninput="updateDraftOption(${index}, 1, this.value)" class="w-full px-4 py-2 bg-white rounded-xl border border-slate-200 text-xs font-medium focus:ring-1 focus:ring-violet-500">
+                    </div>
+                    <div>
+                        <input type="text" placeholder="Variant C" oninput="updateDraftOption(${index}, 2, this.value)" class="w-full px-4 py-2 bg-white rounded-xl border border-slate-200 text-xs font-medium focus:ring-1 focus:ring-violet-500">
+                    </div>
+                    <div>
+                        <input type="text" placeholder="Variant D" oninput="updateDraftOption(${index}, 3, this.value)" class="w-full px-4 py-2 bg-white rounded-xl border border-slate-200 text-xs font-medium focus:ring-1 focus:ring-violet-500">
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3 border-t border-slate-200/50 pt-3">
+                    <span class="text-xs font-bold text-slate-400 uppercase">To'g'ri Javob:</span>
+                    <select onchange="updateDraftCorrectAnswer(${index}, this.value)" class="bg-white px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold focus:ring-1 focus:ring-violet-500">
+                        <option value="0">Variant A</option>
+                        <option value="1">Variant B</option>
+                        <option value="2">Variant C</option>
+                        <option value="3">Variant D</option>
+                    </select>
+                </div>
+            `;
+            container.appendChild(qDiv);
+        }
+
+        function uploadQuestionImage(event, qIndex) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const base64Image = e.target.result;
+                if (draftQuestions[qIndex]) {
+                    draftQuestions[qIndex].image = base64Image;
+                }
+                const previewContainer = document.getElementById(`draftImgPreviewContainer_${qIndex}`);
+                const previewImg = document.getElementById(`draftImgPreview_${qIndex}`);
+                if (previewContainer && previewImg) {
+                    previewImg.src = base64Image;
+                    previewContainer.classList.remove('hidden');
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeQuestionFromDraft(index) {
+            draftQuestions[index] = null;
+            const el = document.getElementById(`draftQ_${index}`);
+            if (el) el.remove();
+        }
+
+        function updateDraftQuestionText(index, val) {
+            if (draftQuestions[index]) draftQuestions[index].text = val;
+        }
+
+        function updateDraftOption(qIndex, optIndex, val) {
+            if (draftQuestions[qIndex]) draftQuestions[qIndex].options[optIndex] = val;
+        }
+
+        function updateDraftCorrectAnswer(qIndex, val) {
+            if (draftQuestions[qIndex]) draftQuestions[qIndex].correctAnswer = parseInt(val);
+        }
+
+        function saveNewQuiz() {
+            const title = document.getElementById('newQuizTitle').value.trim();
+            if (!title) {
+                Swal.fire('Xato!', 'Iltimos, test nomini kiriting!', 'warning');
+                return;
+            }
+
+            const finalQuestions = draftQuestions.filter(q => q !== null);
+            if (finalQuestions.length === 0) {
+                Swal.fire('Xato!', 'Iltimos, kamida 1 ta savol kiriting!', 'warning');
+                return;
+            }
+
+            let isDraftValid = true;
+            finalQuestions.forEach(q => {
+                if (!q.text.trim() || q.options.some(opt => !opt.trim())) isDraftValid = false;
+            });
+
+            if (!isDraftValid) {
+                Swal.fire('Xato!', 'Iltimos, barcha savollar va variantlarni to\'liq to\'ldiring!', 'warning');
+                return;
+            }
+
+            const allowedCheckboxes = document.querySelectorAll('#newQuizAllowedList input[type="checkbox"]:checked');
+            const allowedIds = Array.from(allowedCheckboxes).map(cb => parseInt(cb.value));
+
+            quizzes.push({
+                id: quizzes.length + 101,
+                title: title,
+                questions: finalQuestions,
+                allowedStudents: allowedIds
+            });
+
+            Swal.fire('Muvaffaqiyatli saqlandi!', "Yangi test yaratildi.", 'success').then(() => {
+                closeNewQuizModal();
+                renderTeacherQuizzes();
+            });
+        }
+
+        function deleteQuiz(id) {
+            Swal.fire({
+                title: 'O\'chirishni xohlaysizmi?',
+                text: "Test butunlay o'chiriladi!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ef4444'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    quizzes = quizzes.filter(q => q.id !== id);
+                    submissions = submissions.filter(s => s.quizId !== id);
+                    renderTeacherQuizzes();
+                }
+            });
+        }
+
+        function openEditAccessModal(quizId) {
+            selectedQuizIdForAccess = quizId;
+            const quiz = quizzes.find(q => q.id === quizId);
+            if (!quiz) return;
+
+            document.getElementById('accessModalQuizTitle').innerText = quiz.title;
+            const checklist = document.getElementById('accessModalStudentChecklist');
+            checklist.innerHTML = '';
+
+            getStudents().forEach(student => {
+                const isChecked = quiz.allowedStudents.includes(student.id);
+                const div = document.createElement('div');
+                div.className = "flex items-center justify-between p-3 rounded-xl border border-slate-100 hover:bg-slate-50 transition-colors cursor-pointer";
+                
+                div.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-xs">
+                            ${student.name.charAt(0)}
+                        </div>
+                        <div>
+                            <span class="block text-sm font-bold text-slate-800">${student.name}</span>
+                            <span class="block text-[10px] text-slate-400 font-medium">Tel: ${student.phone || 'Yo\'q'} | Login: ${student.username}</span>
+                        </div>
+                    </div>
+                    <input type="checkbox" value="${student.id}" ${isChecked ? 'checked' : ''} class="w-5 h-5 text-indigo-600 rounded border-slate-300">
+                `;
+                
+                div.onclick = function(e) {
+                    if(e.target.type !== 'checkbox') {
+                        const cb = div.querySelector('input[type="checkbox"]');
+                        cb.checked = !cb.checked;
+                    }
+                }
+                checklist.appendChild(div);
+            });
+
+            document.getElementById('editAccessModal').classList.remove('hidden');
+        }
+
+        function closeEditAccessModal() {
+            document.getElementById('editAccessModal').classList.add('hidden');
+        }
+
+        function saveAccessChanges() {
+            if (!selectedQuizIdForAccess) return;
+            const quiz = quizzes.find(q => q.id === selectedQuizIdForAccess);
+            if (!quiz) return;
+
+            const checkboxes = document.querySelectorAll('#accessModalStudentChecklist input[type="checkbox"]');
+            const checkedIds = Array.from(checkboxes).filter(cb => cb.checked).map(cb => parseInt(cb.value));
+
+            quiz.allowedStudents = checkedIds;
+            closeEditAccessModal();
+            renderTeacherQuizzes();
+        }
+
+    </script>
+</body>
+</html>
